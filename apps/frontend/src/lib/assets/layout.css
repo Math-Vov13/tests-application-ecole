@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/*
+ * Theme: swap these values to re-skin the app without touching any component.
+ */
+:root {
+	--app-bg: #fafaf9;
+	--app-surface: #ffffff;
+	--app-border: #e7e5e4;
+	--app-text: #1c1917;
+	--app-text-muted: #78716c;
+	--app-primary: #111827;
+	--app-primary-fg: #ffffff;
+	--app-accent: #2563eb;
+	--app-accent-fg: #ffffff;
+	--app-danger: #dc2626;
+	--app-danger-fg: #ffffff;
+	--app-success: #16a34a;
+	--app-success-fg: #ffffff;
+}
+
+@theme inline {
+	--color-app-bg: var(--app-bg);
+	--color-app-surface: var(--app-surface);
+	--color-app-border: var(--app-border);
+	--color-app-text: var(--app-text);
+	--color-app-text-muted: var(--app-text-muted);
+	--color-app-primary: var(--app-primary);
+	--color-app-primary-fg: var(--app-primary-fg);
+	--color-app-accent: var(--app-accent);
+	--color-app-accent-fg: var(--app-accent-fg);
+	--color-app-danger: var(--app-danger);
+	--color-app-danger-fg: var(--app-danger-fg);
+	--color-app-success: var(--app-success);
+	--color-app-success-fg: var(--app-success-fg);
+}
+
+body {
+	background-color: var(--app-bg);
+	color: var(--app-text);
+}

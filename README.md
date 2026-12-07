@@ -1,19 +1,37 @@
 # EasyBooking
 
-EasyBooking est un MVP de réservation de salles, avec un frontend React/TypeScript et une API Django REST Framework. L’interface et les messages sont en français. Les comptes utilisent JWT, les données sont stockées dans SQLite et les créneaux sont définis par une date/heure de début et de fin.
+EasyBooking est un MVP de réservation de salles. L'interface et les messages sont en français. Les comptes utilisent JWT, les données sont stockées dans SQLite et les créneaux sont définis par une date/heure de début et de fin.
+
+Monorepo full JS/TypeScript géré avec [Bun](https://bun.sh) (workspaces) :
+
+- `apps/backend` — API REST avec [Hono](https://hono.dev) (terminé)
+- `apps/frontend` — interface avec [SvelteKit](https://kit.svelte.dev) (scaffold initial, à développer)
 
 ## Fonctionnalités
 
 - Inscription et connexion par adresse e-mail, avec validation du mot de passe.
 - Catalogue de salles, filtre par capacité et équipement.
 - Recherche de disponibilité pour un créneau précis et contrôle des conflits lors de la réservation.
-- Historique personnel, annulation d’une réservation future et libération du créneau.
-- Renouvellement automatique du jeton d’accès par le jeton de rafraîchissement.
+- Historique personnel, annulation d'une réservation future et libération du créneau.
 
 ## Prérequis
 
+- [Bun](https://bun.sh) ≥ 1.3
+
 ## Démarrage local
 
-## Achitecture 
+```sh
+bun install
+bun run dev:backend   # API sur http://localhost:3000
+bun run dev:frontend  # interface sur http://localhost:5173
+```
+
+Voir [apps/backend/README.md](apps/backend/README.md) pour le détail des routes de l'API.
+
+## Architecture
+
+Monorepo organisé en workspaces Bun (`apps/*`), chaque app ayant son propre `package.json`. Le backend utilise `bun:sqlite` pour le stockage et `hono/jwt` pour l'authentification.
 
 ## Test
+
+À définir : plan de test complet (unitaire, intégration, performance, sécurité).
