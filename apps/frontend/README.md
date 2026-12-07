@@ -1,56 +1,30 @@
-# sv
+# EasyBooking — Frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Interface utilisateur construite avec [SvelteKit](https://kit.svelte.dev) et [Tailwind CSS](https://tailwindcss.com).
 
-## Creating a project
+## Démarrer
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+Depuis la racine du monorepo :
 
 ```sh
-# recreate this project
-npx sv@1.7.1 create --template minimal --types ts --no-install apps/frontend
+bun install
+cp apps/frontend/.env.example apps/frontend/.env   # ajuster API_URL si besoin
+bun run dev:frontend
 ```
 
-## Adding features
+L'interface écoute sur http://localhost:5173 et consomme l'API backend (`apps/backend`, http://localhost:3000 par défaut).
 
-Add features to your project with `sv add`:
+## Conventions
+
+- **Tous les appels à l'API Hono se font côté serveur**, dans les fichiers `+page.server.ts` / `+layout.server.ts` (fonctions `load` et `actions`). Aucun composant `.svelte` n'appelle directement l'API : les pages ne font que lire les données déjà chargées (`data`) ou soumettre des formulaires (`<form method="POST">`), SvelteKit gérant la navigation/rafraîchissement.
+  - `src/lib/server/api.ts` — client HTTP minimal (`apiFetch`) vers le backend, utilisable uniquement côté serveur.
+  - `src/lib/server/session.ts` — pose/efface le cookie `session` (JWT émis par le backend).
+  - `src/hooks.server.ts` — lit le cookie dans `event.locals.token` pour chaque requête.
+  - `src/routes/+layout.server.ts` — restaure la session (appel à `/api/auth/me`) et expose `user` à toutes les pages.
+- **Thème** : les couleurs sont définies comme variables CSS dans `src/lib/assets/layout.css` (`:root { --app-* }`), puis exposées à Tailwind via `@theme inline` (classes `bg-app-*`, `text-app-*`, `border-app-*`). Changer l'apparence de l'app ne nécessite de toucher qu'à ce fichier.
+
+## Vérifier les types
 
 ```sh
-npx sv add
+bun run check
 ```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

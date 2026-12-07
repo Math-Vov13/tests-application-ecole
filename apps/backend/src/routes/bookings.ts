@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "../db";
 import { authMiddleware } from "../middleware/auth";
 import type { BookingRow, RoomRow } from "../types";
+import { zodErrorHook } from "../lib/validation";
 
 const createBookingSchema = z
   .object({
@@ -41,7 +42,7 @@ export const bookingRoutes = new Hono<{ Variables: Variables }>();
 
 bookingRoutes.use("*", authMiddleware);
 
-bookingRoutes.post("/", zValidator("json", createBookingSchema), (c) => {
+bookingRoutes.post("/", zValidator("json", createBookingSchema, zodErrorHook), (c) => {
   const { roomId, startTime, endTime } = c.req.valid("json");
   const userId = c.get("userId");
 

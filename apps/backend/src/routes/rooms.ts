@@ -3,6 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { db } from "../db";
 import type { RoomRow } from "../types";
+import { zodErrorHook } from "../lib/validation";
 
 const listQuerySchema = z.object({
   capacity: z.coerce.number().int().positive().optional(),
@@ -20,7 +21,7 @@ function serializeRoom(room: RoomRow) {
 
 export const roomRoutes = new Hono();
 
-roomRoutes.get("/", zValidator("query", listQuerySchema), (c) => {
+roomRoutes.get("/", zValidator("query", listQuerySchema, zodErrorHook), (c) => {
   const { capacity, equipment } = c.req.valid("query");
 
   const conditions = ["is_active = 1"];

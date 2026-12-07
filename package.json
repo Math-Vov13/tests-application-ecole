@@ -6,9 +6,10 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "bun run --filter '*' dev",
     "dev:backend": "bun run --filter backend dev",
-    "test:backend": "bun run --filter backend test",
-    "dev:frontend": "bun run --filter frontend dev"
+    "dev:frontend": "bun run --filter frontend dev",
+    "test:backend": "bun run --filter backend test"
   },
   "devDependencies": {
     "@types/bun": "latest",

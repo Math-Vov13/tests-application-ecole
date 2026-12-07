@@ -5,7 +5,7 @@ EasyBooking est un MVP de réservation de salles. L'interface et les messages so
 Monorepo full JS/TypeScript géré avec [Bun](https://bun.sh) (workspaces) :
 
 - `apps/backend` — API REST avec [Hono](https://hono.dev) (terminé)
-- `apps/frontend` — interface avec [SvelteKit](https://kit.svelte.dev) (scaffold initial, à développer)
+- `apps/frontend` — interface avec [SvelteKit](https://kit.svelte.dev) + [Tailwind CSS](https://tailwindcss.com)
 
 ## Fonctionnalités
 
@@ -26,11 +26,11 @@ bun run dev:backend   # API sur http://localhost:3000
 bun run dev:frontend  # interface sur http://localhost:5173
 ```
 
-Voir [apps/backend/README.md](apps/backend/README.md) pour le détail des routes de l'API.
+Voir [apps/backend/README.md](apps/backend/README.md) pour le détail des routes de l'API et [apps/frontend/README.md](apps/frontend/README.md) pour les conventions frontend.
 
 ## Architecture
 
-Monorepo organisé en workspaces Bun (`apps/*`), chaque app ayant son propre `package.json`. Le backend utilise `bun:sqlite` pour le stockage et `hono/jwt` pour l'authentification.
+Monorepo organisé en workspaces Bun (`apps/*`), chaque app ayant son propre `package.json`. Le backend utilise `bun:sqlite` pour le stockage et `hono/jwt` pour l'authentification. Côté frontend, tous les appels à l'API sont centralisés dans les fichiers `+page.server.ts`/`+layout.server.ts` (jamais depuis un composant), et le thème (couleurs) est piloté par des variables CSS dans `apps/frontend/src/lib/assets/layout.css`.
 
 ## Test
 
