@@ -1,6 +1,6 @@
 # EasyBooking
 
-EasyBooking est un MVP de réservation de salles. L'interface et les messages sont en français. Les comptes utilisent JWT, les données sont stockées dans SQLite et les créneaux sont définis par une date/heure de début et de fin.
+EasyBooking est un MVP de réservation de salles. L'interface et les messages sont en français. Les comptes utilisent JWT, les données sont stockées dans Redis (Railway) et les créneaux sont définis par une date/heure de début et de fin.
 
 Monorepo full JS/TypeScript géré avec [Bun](https://bun.sh) (workspaces) :
 
@@ -22,15 +22,15 @@ Monorepo full JS/TypeScript géré avec [Bun](https://bun.sh) (workspaces) :
 
 ```sh
 bun install
-bun run dev:backend   # API sur http://localhost:3000
-bun run dev:frontend  # interface sur http://localhost:5173
+cp apps/backend/.env.example apps/backend/.env   # renseigner REDIS_URL (instance Railway)
+bun run dev   # backend (http://localhost:3000) + frontend (http://localhost:5173)
 ```
 
 Voir [apps/backend/README.md](apps/backend/README.md) pour le détail des routes de l'API et [apps/frontend/README.md](apps/frontend/README.md) pour les conventions frontend.
 
 ## Architecture
 
-Monorepo organisé en workspaces Bun (`apps/*`), chaque app ayant son propre `package.json`. Le backend utilise `bun:sqlite` pour le stockage et `hono/jwt` pour l'authentification. Côté frontend, tous les appels à l'API sont centralisés dans les fichiers `+page.server.ts`/`+layout.server.ts` (jamais depuis un composant), et le thème (couleurs) est piloté par des variables CSS dans `apps/frontend/src/lib/assets/layout.css`.
+Monorepo organisé en workspaces Bun (`apps/*`), chaque app ayant son propre `package.json`. Le backend utilise Redis (client natif `Bun.redis`, hébergé sur Railway) pour le stockage et `hono/jwt` pour l'authentification. Côté frontend, tous les appels à l'API sont centralisés dans les fichiers `+page.server.ts`/`+layout.server.ts` (jamais depuis un composant), et le thème (couleurs) est piloté par des variables CSS dans `apps/frontend/src/lib/assets/layout.css`.
 
 ## Test
 

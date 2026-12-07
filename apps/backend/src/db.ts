@@ -1,50 +1,26 @@
-import { Database } from "bun:sqlite";
+import { redis } from "bun";
 
-const DATABASE_PATH = process.env.DATABASE_PATH ?? "./data.sqlite";
+export { redis };
 
-export const db = new Database(DATABASE_PATH, { create: true });
-db.exec("PRAGMA journal_mode = WAL;");
-db.exec("PRAGMA foreign_keys = ON;");
+const SEED_ROOMS = [
+  { id: 1, name: "Salle Atlas", capacity: 4, equipment: "ecran,wifi" },
+  { id: 2, name: "Salle Orion", capacity: 8, equipment: "projecteur,wifi,visioconference" },
+  { id: 3, name: "Salle Lagon", capacity: 2, equipment: "wifi" },
+  { id: 4, name: "Salle Everest", capacity: 12, equipment: "projecteur,visioconference,tableau blanc" },
+] as const;
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
+export async function initDb() {
+  const existingIds = await redis.smembers("rooms:ids");
+  if (existingIds.length > 0) return;
 
-  CREATE TABLE IF NOT EXISTS rooms (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    capacity INTEGER NOT NULL,
-    equipment TEXT NOT NULL DEFAULT '',
-    is_active INTEGER NOT NULL DEFAULT 1
-  );
-
-  CREATE TABLE IF NOT EXISTS bookings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    room_id INTEGER NOT NULL REFERENCES rooms(id),
-    user_id INTEGER NOT NULL REFERENCES users(id),
-    start_time TEXT NOT NULL,
-    end_time TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'confirmed',
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-`);
-
-const roomCount = db.query("SELECT COUNT(*) as count FROM rooms").get() as { count: number };
-
-if (roomCount.count === 0) {
-  const seedRoom = db.prepare(
-    "INSERT INTO rooms (name, capacity, equipment) VALUES (?, ?, ?)"
-  );
-  const seedRooms: [string, number, string][] = [
-    ["Salle Atlas", 4, "ecran,wifi"],
-    ["Salle Orion", 8, "projecteur,wifi,visioconference"],
-    ["Salle Lagon", 2, "wifi"],
-    ["Salle Everest", 12, "projecteur,visioconference,tableau blanc"],
-  ];
-  for (const room of seedRooms) seedRoom.run(...room);
+  for (const room of SEED_ROOMS) {
+    await redis.hset(`room:${room.id}`, {
+      id: room.id,
+      name: room.name,
+      capacity: room.capacity,
+      equipment: room.equipment,
+      isActive: 1,
+    });
+    await redis.sadd("rooms:ids", String(room.id));
+  }
 }

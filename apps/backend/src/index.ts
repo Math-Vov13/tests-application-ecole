@@ -1,11 +1,13 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { cors } from "hono/cors";
-import "./db";
+import { initDb } from "./db";
 import { authRoutes } from "./routes/auth";
 import { roomRoutes } from "./routes/rooms";
 import { bookingRoutes } from "./routes/bookings";
 import { PORT } from "./config";
+
+await initDb();
 
 const app = new Hono();
 

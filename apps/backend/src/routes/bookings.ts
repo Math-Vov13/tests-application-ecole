@@ -1,10 +1,17 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
-import { db } from "../db";
 import { authMiddleware } from "../middleware/auth";
-import type { BookingRow, RoomRow } from "../types";
 import { zodErrorHook } from "../lib/validation";
+import { getRoomById } from "../repositories/rooms";
+import {
+  cancelBooking,
+  createBooking,
+  getBookingForUser,
+  hasOverlappingBooking,
+  listBookingsForUser,
+} from "../repositories/bookings";
+import type { BookingRecord } from "../repositories/bookings";
 
 const createBookingSchema = z
   .object({
@@ -21,15 +28,17 @@ const createBookingSchema = z
     path: ["startTime"],
   });
 
-function serializeBooking(booking: BookingRow & { room_name: string }) {
+async function serializeBooking(booking: BookingRecord) {
+  const room = await getRoomById(booking.roomId);
+
   return {
     id: booking.id,
-    roomId: booking.room_id,
-    roomName: booking.room_name,
-    startTime: booking.start_time,
-    endTime: booking.end_time,
+    roomId: booking.roomId,
+    roomName: room?.name ?? "Chambre supprimée",
+    startTime: booking.startTime,
+    endTime: booking.endTime,
     status: booking.status,
-    createdAt: booking.created_at,
+    createdAt: booking.createdAt,
   };
 }
 
@@ -42,79 +51,45 @@ export const bookingRoutes = new Hono<{ Variables: Variables }>();
 
 bookingRoutes.use("*", authMiddleware);
 
-bookingRoutes.post("/", zValidator("json", createBookingSchema, zodErrorHook), (c) => {
+bookingRoutes.post("/", zValidator("json", createBookingSchema, zodErrorHook), async (c) => {
   const { roomId, startTime, endTime } = c.req.valid("json");
   const userId = c.get("userId");
 
-  const room = db.query("SELECT * FROM rooms WHERE id = ? AND is_active = 1").get(roomId) as
-    | RoomRow
-    | undefined;
-
+  const room = await getRoomById(roomId);
   if (!room) return c.json({ error: "Chambre introuvable" }, 404);
 
-  const conflict = db
-    .query(
-      `SELECT id FROM bookings
-       WHERE room_id = ? AND status = 'confirmed'
-       AND start_time < ? AND end_time > ?`
-    )
-    .get(roomId, endTime, startTime);
-
-  if (conflict) {
+  if (await hasOverlappingBooking(roomId, startTime, endTime)) {
     return c.json({ error: "Ce créneau n'est pas disponible pour cette chambre" }, 409);
   }
 
-  const result = db
-    .prepare(
-      "INSERT INTO bookings (room_id, user_id, start_time, end_time) VALUES (?, ?, ?, ?)"
-    )
-    .run(roomId, userId, startTime, endTime);
+  const booking = await createBooking({ roomId, userId, startTime, endTime });
 
-  const booking = db
-    .query(
-      `SELECT bookings.*, rooms.name as room_name FROM bookings
-       JOIN rooms ON rooms.id = bookings.room_id
-       WHERE bookings.id = ?`
-    )
-    .get(Number(result.lastInsertRowid)) as BookingRow & { room_name: string };
-
-  return c.json({ message: "Réservation confirmée", booking: serializeBooking(booking) }, 201);
+  return c.json({ message: "Réservation confirmée", booking: await serializeBooking(booking) }, 201);
 });
 
-bookingRoutes.get("/", (c) => {
+bookingRoutes.get("/", async (c) => {
   const userId = c.get("userId");
+  const bookings = await listBookingsForUser(userId);
 
-  const bookings = db
-    .query(
-      `SELECT bookings.*, rooms.name as room_name FROM bookings
-       JOIN rooms ON rooms.id = bookings.room_id
-       WHERE bookings.user_id = ?
-       ORDER BY start_time DESC`
-    )
-    .all(userId) as (BookingRow & { room_name: string })[];
-
-  return c.json({ bookings: bookings.map(serializeBooking) });
+  return c.json({ bookings: await Promise.all(bookings.map(serializeBooking)) });
 });
 
-bookingRoutes.delete("/:id", (c) => {
+bookingRoutes.delete("/:id", async (c) => {
   const userId = c.get("userId");
   const id = Number(c.req.param("id"));
 
-  const booking = db
-    .query("SELECT * FROM bookings WHERE id = ? AND user_id = ?")
-    .get(id, userId) as BookingRow | undefined;
-
+  const booking = await getBookingForUser(id, userId);
   if (!booking) return c.json({ error: "Réservation introuvable" }, 404);
 
   if (booking.status === "cancelled") {
     return c.json({ error: "Cette réservation est déjà annulée" }, 409);
   }
 
-  if (new Date(booking.start_time) <= new Date()) {
+  if (new Date(booking.startTime) <= new Date()) {
     return c.json({ error: "Impossible d'annuler une réservation déjà passée ou en cours" }, 409);
   }
 
-  db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(id);
+  await cancelBooking(id);
 
   return c.json({ message: "Réservation annulée" });
 });

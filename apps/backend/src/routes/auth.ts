@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { sign } from "hono/jwt";
-import { db } from "../db";
-import type { UserRow } from "../types";
+import { createUser, findUserByEmail, findUserByUsername, getUserById } from "../repositories/users";
+import type { UserRecord } from "../repositories/users";
 import { JWT_SECRET, JWT_EXPIRES_IN_SECONDS } from "../config";
 import { authMiddleware } from "../middleware/auth";
 import { zodErrorHook } from "../lib/validation";
@@ -19,7 +19,7 @@ const loginSchema = z.object({
   password: z.string().min(1, "Mot de passe requis"),
 });
 
-async function issueToken(user: Pick<UserRow, "id" | "username">) {
+async function issueToken(user: Pick<UserRecord, "id" | "username">) {
   const exp = Math.floor(Date.now() / 1000) + JWT_EXPIRES_IN_SECONDS;
   return sign({ sub: user.id, username: user.username, exp }, JWT_SECRET, "HS256");
 }
@@ -34,21 +34,17 @@ export const authRoutes = new Hono<{ Variables: Variables }>();
 authRoutes.post("/register", zValidator("json", registerSchema, zodErrorHook), async (c) => {
   const { username, email, password } = c.req.valid("json");
 
-  const existing = db
-    .query("SELECT id FROM users WHERE email = ? OR username = ?")
-    .get(email, username);
+  const [existingEmail, existingUsername] = await Promise.all([
+    findUserByEmail(email),
+    findUserByUsername(username),
+  ]);
 
-  if (existing) {
+  if (existingEmail || existingUsername) {
     return c.json({ error: "Cet e-mail ou ce nom d'utilisateur est déjà utilisé" }, 409);
   }
 
   const passwordHash = await Bun.password.hash(password);
-
-  const result = db
-    .prepare("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)")
-    .run(username, email, passwordHash);
-
-  const user = { id: Number(result.lastInsertRowid), username };
+  const user = await createUser({ username, email, passwordHash });
   const token = await issueToken(user);
 
   return c.json(
@@ -60,11 +56,9 @@ authRoutes.post("/register", zValidator("json", registerSchema, zodErrorHook), a
 authRoutes.post("/login", zValidator("json", loginSchema, zodErrorHook), async (c) => {
   const { email, password } = c.req.valid("json");
 
-  const user = db.query("SELECT * FROM users WHERE email = ?").get(email) as
-    | UserRow
-    | undefined;
+  const user = await findUserByEmail(email);
 
-  if (!user || !(await Bun.password.verify(password, user.password_hash))) {
+  if (!user || !(await Bun.password.verify(password, user.passwordHash))) {
     return c.json({ error: "E-mail ou mot de passe incorrect" }, 401);
   }
 
@@ -77,14 +71,11 @@ authRoutes.post("/login", zValidator("json", loginSchema, zodErrorHook), async (
   });
 });
 
-authRoutes.get("/me", authMiddleware, (c) => {
+authRoutes.get("/me", authMiddleware, async (c) => {
   const userId = c.get("userId");
-
-  const user = db
-    .query("SELECT id, username, email FROM users WHERE id = ?")
-    .get(userId) as Pick<UserRow, "id" | "username" | "email"> | undefined;
+  const user = await getUserById(userId);
 
   if (!user) return c.json({ error: "Utilisateur introuvable" }, 404);
 
-  return c.json({ user });
+  return c.json({ user: { id: user.id, username: user.username, email: user.email } });
 });
