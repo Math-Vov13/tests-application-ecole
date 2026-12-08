@@ -1,0 +1,20 @@
+{
+  "name": "easybooking",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "test/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "dev:backend": "bun run --filter backend dev",
+    "dev:frontend": "bun run --filter frontend dev",
+    "test:backend": "bun run --filter backend test",
+    "test:e2e": "bun run --filter e2e-selenium test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  }
+}

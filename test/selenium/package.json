@@ -1,0 +1,15 @@
+{
+  "name": "e2e-selenium",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun run warmup.ts && bun test --timeout 45000"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.27.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/selenium-webdriver": "^4.1.25"
+  }
+}
