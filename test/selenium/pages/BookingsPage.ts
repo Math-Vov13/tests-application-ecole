@@ -20,9 +20,21 @@ export class BookingsPage extends BasePage {
     return elements.length;
   }
 
+  /**
+   * Used inside driver.wait() predicates right after a navigation (e.g. post
+   * cancel-submit), where <main> can be transiently absent mid-render —
+   * findElements (unlike findElement) never throws, so a momentary "not
+   * there yet" reads as false instead of aborting the wait.
+   */
   async findBookingContaining(text: string): Promise<boolean> {
-    const pageText = await this.driver.findElement(By.css("main")).getText();
-    return pageText.includes(text);
+    try {
+      const mainEls = await this.driver.findElements(By.css("main"));
+      if (mainEls.length === 0) return false;
+      const pageText = await mainEls[0]!.getText();
+      return pageText.includes(text);
+    } catch {
+      return false;
+    }
   }
 
   async cancelBookingContaining(roomName: string): Promise<void> {
