@@ -2,6 +2,22 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	// The filter form is a GET submission, which SvelteKit handles as a
+	// client-side navigation (no full reload) — this component instance
+	// persists across it. A plain value={data.filters.x} fights typing by
+	// re-asserting itself on every reactive tick, so instead we mirror the
+	// loaded filters into local state and only resync it when the loaded
+	// data itself actually changes (i.e. after a real navigation).
+	let capacity = $state(data.filters.capacity);
+	let equipment = $state(data.filters.equipment);
+
+	$effect(() => {
+		capacity = data.filters.capacity;
+	});
+	$effect(() => {
+		equipment = data.filters.equipment;
+	});
 </script>
 
 <svelte:head>
@@ -17,7 +33,7 @@
 			type="number"
 			name="capacity"
 			min="1"
-			value={data.filters.capacity}
+			bind:value={capacity}
 			class="w-32 rounded-md border border-app-border bg-app-surface px-3 py-2 text-app-text outline-none focus:border-app-accent"
 		/>
 	</label>
@@ -28,7 +44,7 @@
 			type="text"
 			name="equipment"
 			placeholder="ex: wifi"
-			value={data.filters.equipment}
+			bind:value={equipment}
 			class="w-48 rounded-md border border-app-border bg-app-surface px-3 py-2 text-app-text outline-none focus:border-app-accent"
 		/>
 	</label>

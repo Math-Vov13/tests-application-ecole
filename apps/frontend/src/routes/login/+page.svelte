@@ -2,6 +2,11 @@
 	import type { ActionData } from './$types';
 
 	let { form }: { form: ActionData } = $props();
+
+	// Plain page reloads on submit, so this only needs to seed once per load —
+	// bind:value (rather than a reactive value={...}) keeps typing from being
+	// fought by re-renders.
+	let email = $state(form?.email ?? '');
 </script>
 
 <svelte:head>
@@ -24,7 +29,7 @@
 				type="email"
 				name="email"
 				required
-				value={form?.email ?? ''}
+				bind:value={email}
 				class="rounded-md border border-app-border bg-app-surface px-3 py-2 text-app-text outline-none focus:border-app-accent"
 			/>
 		</label>
