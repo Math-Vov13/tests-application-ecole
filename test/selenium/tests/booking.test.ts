@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
+import { shotTest } from "../evidence";
 import type { WebDriver } from "selenium-webdriver";
 import { buildDriver } from "../driver";
 import { registerFreshUser } from "../authHelper";
@@ -11,6 +12,7 @@ const LAGON_ROOM_ID = 3;
 
 describe("Réservations", () => {
   let driver: WebDriver;
+  const test = shotTest("Réservations", () => driver);
 
   beforeAll(async () => {
     driver = buildDriver();
