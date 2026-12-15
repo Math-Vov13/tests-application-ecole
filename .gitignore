@@ -40,3 +40,4 @@ apps/backend/data.sqlite-wal
 # test
 .agent/
 context.md
+livrables/
