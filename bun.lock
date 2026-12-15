@@ -45,6 +45,15 @@
         "@types/bun": "latest",
       },
     },
+    "test/securite": {
+      "name": "securite-tests",
+      "dependencies": {
+        "hono": "^4.13.16",
+      },
+      "devDependencies": {
+        "@types/bun": "latest",
+      },
+    },
     "test/selenium": {
       "name": "e2e-selenium",
       "dependencies": {
@@ -274,6 +283,8 @@
     "sade": ["sade@1.8.1", "", { "dependencies": { "mri": "^1.1.0" } }, "sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A=="],
 
     "safe-buffer": ["safe-buffer@5.1.2", "", {}, "sha512-Gd2UZBJDkXlY7GbJxfsE8/nvKkUEU1G38c1siN6QP6a9PT9MmHB8GnpscSmMJSoF8LOIrt8ud/wPtojys4G6+g=="],
+
+    "securite-tests": ["securite-tests@workspace:test/securite"],
 
     "selenium-webdriver": ["selenium-webdriver@4.54.0", "", { "dependencies": { "@bazel/runfiles": "^6.5.0", "jszip": "^3.10.2", "tmp": "^0.2.7", "ws": "^8.23.0" } }, "sha512-3bj6apWpjpdc6rpovyJ3Tj5CHYAAyt3XE/us3FS0Ea0mUqPV8c2JCZLUfcAjESxJUbtxdKu7IxpG5TrioNsHww=="],
 
