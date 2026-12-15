@@ -45,6 +45,12 @@
         "@types/bun": "latest",
       },
     },
+    "test/performance": {
+      "name": "performance-tests",
+      "devDependencies": {
+        "@types/bun": "latest",
+      },
+    },
     "test/securite": {
       "name": "securite-tests",
       "dependencies": {
@@ -265,6 +271,8 @@
     "obug": ["obug@3.0.0", "", {}, "sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw=="],
 
     "pako": ["pako@1.0.11", "", {}, "sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw=="],
+
+    "performance-tests": ["performance-tests@workspace:test/performance"],
 
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
