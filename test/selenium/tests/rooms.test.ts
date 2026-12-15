@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
+import { shotTest } from "../evidence";
 import type { WebDriver } from "selenium-webdriver";
 import { buildDriver } from "../driver";
 import { RoomsPage } from "../pages/RoomsPage";
@@ -6,6 +7,7 @@ import { RoomDetailPage } from "../pages/RoomDetailPage";
 
 describe("Catalogue des chambres", () => {
   let driver: WebDriver;
+  const test = shotTest("Catalogue des chambres", () => driver);
 
   beforeAll(() => {
     driver = buildDriver();

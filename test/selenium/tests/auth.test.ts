@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect } from "bun:test";
+import { shotTest } from "../evidence";
 import type { WebDriver } from "selenium-webdriver";
 import { BASE_URL, buildDriver, uniqueEmail } from "../driver";
 import { RegisterPage } from "../pages/RegisterPage";
@@ -8,6 +9,7 @@ import { BookingsPage } from "../pages/BookingsPage";
 
 describe("Authentification", () => {
   let driver: WebDriver;
+  const test = shotTest("Authentification", () => driver);
 
   beforeAll(() => {
     driver = buildDriver();

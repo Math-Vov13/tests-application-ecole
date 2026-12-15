@@ -36,3 +36,8 @@ apps/backend/data.sqlite-wal
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# test
+.agent/
+context.md
+livrables/
