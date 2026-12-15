@@ -1,0 +1,11 @@
+{
+  "name": "performance-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test --timeout 180000"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
