@@ -11,6 +11,7 @@
     "dev:backend": "bun run --filter backend dev",
     "dev:frontend": "bun run --filter frontend dev",
     "test:backend": "bun run --filter backend-tests test",
+    "test:securite": "bun run --filter securite-tests test",
     "test:e2e": "bun run --filter e2e-selenium test"
   },
   "devDependencies": {
